@@ -48,6 +48,42 @@ For a native binary of the client, run `pnpm --filter cli build`, then `apps/cli
 
 The server never sends the solution. Clients send their board after every change, and the server answers with the opponent's count of correct cells.
 
+Inside each package, every module has its own folder, and its tests sit in a `tests/` folder next to it:
+
+```
+apps/cli/src/
+  main.ts                 entry: command line, app start, update after quit
+  app/                    router, shared store, launch arguments, version
+  screens/
+    menu/ name/ lobby/ update/
+    race/                 screen, actions, store, keymap, layout, views, model
+  services/               connection, clipboard, profile, updates
+  ui/                     palette, panel helpers, key input, confetti
+apps/server/src/
+  main.ts                 entry: HTTP server with sockets attached
+  http/                   install page and scripts, /version, /health
+  sockets/                handshake and message routing
+  lobby/                  rooms and races
+packages/core/src/
+  games/sudoku/           puzzle generation and rules
+  protocol/               messages, room codes, player names
+```
+
+File names say what a file does:
+
+| Suffix | For |
+| --- | --- |
+| `.screen.ts` | One screen: draws it and handles its keys |
+| `.view.ts` | Drawing pieces a screen is made of |
+| `.actions.ts` | What a screen does: start a race, place a digit, leave |
+| `.store.ts` | Mutable state that several files share |
+| `.model.ts`, `.engine.ts` | Data and rules without any I/O |
+| `.service.ts` | Anything that talks to the outside: network, disk, clipboard, processes |
+| `.schema.ts` | Turns outside data into trusted values: messages, room codes, arguments |
+| `.router.ts` | Hands messages, keys or requests to whoever handles them |
+| `.layout.ts`, `.theme.ts`, `.keymap.ts`, `.config.ts` | Positions, colors, key bindings, fixed values |
+| `.test.ts` | Tests, in the module's `tests/` folder |
+
 ```console
 $ pnpm test
 $ pnpm typecheck
