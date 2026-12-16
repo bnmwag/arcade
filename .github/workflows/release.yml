@@ -35,6 +35,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # On Windows, scriptc compiles and links with Zig.
+      - if: runner.os == 'Windows'
+        uses: mlugg/setup-zig@v2
       # pnpm doesn't always run scriptc's install script; this fetches its compiler either way.
       - run: node node_modules/.pnpm/scriptc@*/node_modules/scriptc/scripts/install-native.mjs
       - run: pnpm test
