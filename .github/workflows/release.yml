@@ -42,7 +42,8 @@ jobs:
       - run: node node_modules/.pnpm/scriptc@*/node_modules/scriptc/scripts/install-native.mjs
       - run: pnpm test
       - name: Stamp the version from the tag
-        run: echo "export const version: string = \"${GITHUB_REF_NAME#v}\"" > apps/cli/src/version.ts
+        run: |
+          echo "export const version: string = \"${GITHUB_REF_NAME#v}\"" > apps/cli/src/version.ts
       - run: pnpm --filter cli build
       - name: Name the binary for its platform
         run: |
