@@ -9,7 +9,7 @@ import {
 	getConflicts,
 	isBoardOf,
 	isComplete,
-} from "./sudoku.ts"
+} from "../sudoku.engine.ts"
 
 /** A seeded random source, so failures can be replayed. */
 const createRandom = (seed: number) => {
