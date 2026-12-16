@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import type { ServerMessage } from "@arcade/core/protocol"
+import { createLobby, type IPlayer } from "../lobby.service.ts"
 
-import { createLobby, type IPlayer } from "./lobby.ts"
+import type { ServerMessage } from "@arcade/core/protocol"
 
 interface ITestPlayer extends IPlayer {
 	inbox: ServerMessage[]

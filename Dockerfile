@@ -17,4 +17,4 @@ COPY apps/server/public apps/server/public
 ENV NODE_ENV=production
 ENV PORT=8080
 EXPOSE 8080
-CMD ["node", "apps/server/src/index.ts"]
+CMD ["node", "apps/server/src/main.ts"]

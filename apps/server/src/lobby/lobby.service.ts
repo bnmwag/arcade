@@ -198,3 +198,6 @@ export const createLobby = ({ now = Date.now, random = Math.random }: ILobbyOpti
 		getRoomCount: () => rooms.size,
 	}
 }
+
+/** The lobby the socket router hands messages to. */
+export type ILobby = ReturnType<typeof createLobby>
