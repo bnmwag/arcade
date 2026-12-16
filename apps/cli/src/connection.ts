@@ -1,4 +1,6 @@
-import { type ClientMessage, parseServerMessage, type ServerMessage } from "@arcade/core/protocol"
+import { type ClientMessage, parseServerMessage, protocolVersion, type ServerMessage } from "@arcade/core/protocol"
+
+import { version } from "./version.ts"
 
 /** The game server. Release builds use the public one; `pnpm dev:cli` sets ARCADE_SERVER to localhost. */
 export const serverUrl = process.env.ARCADE_SERVER ?? "wss://arcade.bnm.st"
@@ -20,7 +22,8 @@ export const setConnectionHandlers = (next: IConnectionHandlers) => {
 }
 
 const connect = () => {
-	const next = new WebSocket(serverUrl)
+	// The server turns away clients whose protocol it no longer speaks, with a note to update.
+	const next = new WebSocket(`${serverUrl.replace(/\/$/, "")}/?protocol=${protocolVersion}&version=${version}`)
 	socket = next
 	isOpen = false
 	next.addEventListener("open", () => {

@@ -1,5 +1,11 @@
 import { type Difficulty, difficulties } from "../games/sudoku.ts"
 
+/**
+ * The version of the messages below. Bump it when a change would break older clients: the
+ * server then turns them away with a message to update instead of failing silently.
+ */
+export const protocolVersion = 1
+
 /** Letters a room code is made of. No I, O or 0-like letters, so codes read out loud. */
 export const roomCodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ"
 export const roomCodeLength = 4
@@ -19,7 +25,12 @@ export type ClientMessage =
 
 /** What the server sends to a client. */
 export type ServerMessage =
-	| { type: "error"; message: string }
+	| {
+			type: "error"
+			message: string
+			/** Set when the client is too old for the server and has to update. */
+			update?: boolean
+	  }
 	| { type: "room/waiting"; code: string; difficulty: Difficulty }
 	| {
 			type: "sudoku/start"
@@ -117,7 +128,12 @@ export const parseServerMessage = (text: string): ServerMessage | null => {
 	}
 	switch (data.type) {
 		case "error":
-			return typeof data.message === "string" ? { type: "error", message: data.message } : null
+			if (typeof data.message !== "string") {
+				return null
+			}
+			return data.update === true
+				? { type: "error", message: data.message, update: true }
+				: { type: "error", message: data.message }
 		case "room/waiting":
 			return typeof data.code === "string" && isDifficulty(data.difficulty)
 				? { type: "room/waiting", code: data.code, difficulty: data.difficulty }

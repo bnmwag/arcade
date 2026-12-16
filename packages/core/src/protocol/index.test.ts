@@ -44,6 +44,18 @@ test("room codes come out of messy pastes", () => {
 	assert.equal(parseRoomCode("12"), "")
 })
 
+test("errors carry the update flag only when it's set", () => {
+	assert.deepEqual(parseServerMessage('{"type":"error","message":"Too old","update":true}'), {
+		type: "error",
+		message: "Too old",
+		update: true,
+	})
+	assert.deepEqual(parseServerMessage('{"type":"error","message":"Nope","update":"yes"}'), {
+		type: "error",
+		message: "Nope",
+	})
+})
+
 test("room codes use the readable alphabet", () => {
 	assert.ok(isRoomCode("KQPX"))
 	assert.equal(isRoomCode("KQP"), false)

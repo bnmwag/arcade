@@ -21,6 +21,7 @@ import {
 	setOpponentProgress,
 	startRace,
 } from "./screens/race-screen.ts"
+import { drawUpdateScreen, handleUpdateKey, openUpdateScreen } from "./screens/update-screen.ts"
 import { store } from "./store.ts"
 
 /** Draws the screen the player is on. */
@@ -34,6 +35,8 @@ export const view = (frame: Frame) => {
 			return drawLobbyScreen(frame)
 		case "race":
 			return drawRaceScreen(frame)
+		case "update":
+			return drawUpdateScreen(frame)
 	}
 }
 
@@ -48,6 +51,8 @@ export const keys = (key: Key, frame: Frame) => {
 			return handleLobbyKey(key, frame)
 		case "race":
 			return handleRaceKey(key)
+		case "update":
+			return handleUpdateKey(key)
 	}
 }
 
@@ -55,7 +60,7 @@ export const keys = (key: Key, frame: Frame) => {
 export const handleServerMessage = (message: ServerMessage) => {
 	switch (message.type) {
 		case "error":
-			return showLobbyError(message.message)
+			return message.update ? openUpdateScreen(message.message) : showLobbyError(message.message)
 		case "room/waiting":
 			return showWaiting(message.code)
 		case "sudoku/start":

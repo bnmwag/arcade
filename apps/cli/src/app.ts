@@ -9,6 +9,21 @@ import { handleConnectionClose, handleServerMessage, keys, view } from "./router
 import { joinRoom } from "./screens/lobby-screen.ts"
 import { isRaceClockRunning } from "./screens/race-screen.ts"
 import { attachApp, store } from "./store.ts"
+import { checkForUpdate, isReleaseBuild, runUpdate } from "./updates.ts"
+import { version } from "./version.ts"
+
+// `arcade --version` and `arcade update` don't need the game screen.
+if (process.argv.includes("--version")) {
+	process.stdout.write(`arcade ${version}\n`)
+	process.exit(0)
+}
+if (process.argv.includes("update")) {
+	if (!isReleaseBuild()) {
+		process.stderr.write("This is a dev build. Pull the repo and restart instead.\n")
+		process.exit(1)
+	}
+	process.exit(runUpdate())
+}
 
 const app = runApp({ view, keys, theme, mouse: { motion: false } })
 attachApp(app)
@@ -35,6 +50,13 @@ if (joinCode !== null && !isRoomCode(joinCode)) {
 }
 app.redraw()
 
+checkForUpdate().then((latest) => {
+	if (latest) {
+		store.latestVersion = latest
+		app.redraw()
+	}
+})
+
 // The race clock only needs a frame when its seconds change.
 const clock = setInterval(() => {
 	if (store.screen === "race" && isRaceClockRunning()) {
@@ -45,4 +67,5 @@ const clock = setInterval(() => {
 const code = await app.done()
 clearInterval(clock)
 disconnect()
-process.exit(code)
+// Updating runs after the game screen is gone, so the install line can use the terminal.
+process.exit(store.updateRequested ? runUpdate() : code)

@@ -10,13 +10,19 @@ if (-not [Environment]::Is64BitOperatingSystem) {
 	return
 }
 
-$dir = Join-Path $env:LOCALAPPDATA "Programs\arcade"
+# `arcade update` passes the folder it runs from.
+$dir = if ($env:ARCADE_INSTALL_DIR) { $env:ARCADE_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\arcade" }
 $exe = Join-Path $dir "arcade.exe"
+$old = Join-Path $dir "arcade.old.exe"
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
 Write-Host "Downloading arcade for Windows..."
 $ProgressPreference = "SilentlyContinue"
 Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$repo/releases/latest/download/arcade-windows-x64.exe" -OutFile "$exe.download"
+# Windows can't overwrite a running program, but it can rename one. The old copy goes away on
+# the next update.
+Remove-Item -Force $old -ErrorAction SilentlyContinue
+if (Test-Path $exe) { Move-Item -Force $exe $old }
 Move-Item -Force "$exe.download" $exe
 Unblock-File $exe
 

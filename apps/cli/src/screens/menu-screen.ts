@@ -3,12 +3,14 @@ import { type Frame, type Key, text, truncate, wrap } from "tui"
 import { type Difficulty, difficulties } from "@arcade/core/games/sudoku"
 import { isRoomCode, parseRoomCode } from "@arcade/core/protocol"
 
-import { drawHints, drawRight, drawTitle, getPanel } from "../chrome.ts"
+import { drawHints, drawRight, getPanel } from "../chrome.ts"
 import { games } from "../games.ts"
 import { getPalette, type IPalette } from "../palette.ts"
 import { store } from "../store.ts"
 import { createRoom, joinRoom, openJoin } from "./lobby-screen.ts"
+import { version } from "../version.ts"
 import { openNameScreen } from "./name-screen.ts"
+import { requestUpdate } from "./update-screen.ts"
 
 /** Every row the highlight can land on: the games, then joining. */
 const items = [...games.map((game) => game.id), "join"]
@@ -40,7 +42,8 @@ const drawRow = (frame: Frame, x: number, y: number, columns: number, highlighte
 export const drawMenuScreen = (frame: Frame) => {
 	const palette = getPalette(frame.background)
 	const panel = getPanel(frame, games.length + 12)
-	drawTitle(frame, panel, palette)
+	const titleEnd = text(frame, panel.x, panel.y, "arcade", { fg: palette.blue, bold: true })
+	text(frame, titleEnd + 1, panel.y, version === "dev" ? "dev" : `v${version}`, { fg: palette.faint })
 	drawRight(frame, panel, panel.y, store.name, palette.muted)
 
 	text(frame, panel.x + 1, panel.y + 2, "New game", { fg: palette.muted })
@@ -67,12 +70,17 @@ export const drawMenuScreen = (frame: Frame) => {
 	const game = games.find((entry) => entry.id === getHighlighted())
 	const description = game?.description ?? joinDescription
 	text(frame, panel.x + 1, joinY + 2, truncate(description, panel.columns - 1), { fg: palette.muted })
-	wrap(store.notice, panel.columns - 1).forEach((line, i) => {
-		text(frame, panel.x + 1, joinY + 4 + i, line, { fg: palette.red })
-	})
+	if (store.notice) {
+		wrap(store.notice, panel.columns - 1).forEach((line, i) => {
+			text(frame, panel.x + 1, joinY + 4 + i, line, { fg: palette.red })
+		})
+	} else if (store.latestVersion) {
+		text(frame, panel.x + 1, joinY + 4, `v${store.latestVersion} is out. Press u to update.`, { fg: palette.blue })
+	}
 
 	const hints = getHighlighted() === "sudoku" ? ["↑↓ move", "←→ difficulty", "enter start"] : ["↑↓ move", "enter select"]
-	drawHints(frame, palette, [...hints, "n rename", "q quit"])
+	const update = store.latestVersion ? ["u update"] : []
+	drawHints(frame, palette, [...hints, ...update, "n rename", "q quit"])
 }
 
 const select = () => {
@@ -117,6 +125,9 @@ export const handleMenuKey = (key: Key) => {
 	if (key.text === "n") {
 		openNameScreen()
 		return true
+	}
+	if (key.text === "u" && store.latestVersion) {
+		return requestUpdate()
 	}
 	if (key.text === "q") {
 		store.app.stop()
