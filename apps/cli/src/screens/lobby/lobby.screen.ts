@@ -1,14 +1,16 @@
 import { type Frame, type Key, text, wrap } from "tui"
 
-import type { Difficulty } from "@arcade/core/games/sudoku"
 import { isRoomCode, parseRoomCode, roomCodeLength } from "@arcade/core/protocol"
 
-import { drawHints, drawTitle, getPanel, getTypedText } from "../chrome.ts"
-import { copyToClipboard } from "../clipboard.ts"
-import { send, serverUrl } from "../connection.ts"
-import { formatJoinCommand } from "../launch.ts"
-import { getPalette, type IPalette } from "../palette.ts"
-import { goTo, store } from "../store.ts"
+import { goTo, appStore } from "../../app/app.store.ts"
+import { formatJoinCommand } from "../../app/args.schema.ts"
+import { copyToClipboard } from "../../services/clipboard.service.ts"
+import { send, serverUrl } from "../../services/connection.service.ts"
+import { getTypedText } from "../../ui/key-input.schema.ts"
+import { getPalette, type IPalette } from "../../ui/palette.theme.ts"
+import { drawHints, drawTitle, getPanel } from "../../ui/panel.view.ts"
+
+import type { Difficulty } from "@arcade/core/games/sudoku"
 
 type LobbyMode = "join" | "pending" | "waiting"
 
@@ -37,7 +39,7 @@ export const createRoom = (difficulty: Difficulty) => {
 	state.pending = `Opening a ${difficulty} room…`
 	state.error = ""
 	goTo("lobby")
-	send({ type: "room/create", name: store.name, difficulty })
+	send({ type: "room/create", name: appStore.name, difficulty })
 }
 
 /** Opens the screen to type or paste a room code. */
@@ -56,7 +58,7 @@ export const joinRoom = (code: string) => {
 	state.pending = `Joining ${code}…`
 	state.error = ""
 	goTo("lobby")
-	send({ type: "room/join", name: store.name, code })
+	send({ type: "room/join", name: appStore.name, code })
 }
 
 /** Shows an error where the player came from: the join screen, or the menu for a new room. */
@@ -67,7 +69,7 @@ const showError = (message: string) => {
 		goTo("lobby")
 		return
 	}
-	store.notice = message
+	appStore.notice = message
 	goTo("menu")
 }
 

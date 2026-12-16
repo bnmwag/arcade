@@ -1,6 +1,6 @@
 import { type Frame, type Rect, text } from "tui"
 
-import type { Hex } from "./palette.ts"
+import type { Hex } from "./palette.theme.ts"
 
 /** One piece of confetti, described by how it was launched. Where it is follows from the time. */
 export interface IConfettiPiece {

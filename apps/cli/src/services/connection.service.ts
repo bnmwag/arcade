@@ -1,6 +1,6 @@
 import { type ClientMessage, parseServerMessage, protocolVersion, type ServerMessage } from "@arcade/core/protocol"
 
-import { version } from "./version.ts"
+import { version } from "../app/version.config.ts"
 
 /** The game server. Release builds use the public one; `pnpm dev:cli` sets ARCADE_SERVER to localhost. */
 export const serverUrl = process.env.ARCADE_SERVER ?? "wss://arcade.bnm.st"

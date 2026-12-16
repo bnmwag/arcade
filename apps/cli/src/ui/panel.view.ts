@@ -1,6 +1,6 @@
-import { type Frame, type Key, type Rect, text, truncate, widthOf } from "tui"
+import { type Frame, type Rect, text, truncate, widthOf } from "tui"
 
-import type { Hex, IPalette } from "./palette.ts"
+import type { Hex, IPalette } from "./palette.theme.ts"
 
 /** Width of the column the menu screens draw in. */
 export const panelWidth = 46
@@ -39,10 +39,3 @@ export const drawHints = (frame: Frame, palette: IPalette, hints: readonly strin
 	text(frame, x, y, line, { fg: palette.faint })
 }
 
-/** The printable text a key typed or pasted, or "" for every other key. */
-export const getTypedText = (key: Key) => {
-	if ((key.name !== "char" && key.name !== "paste") || key.ctrl || key.alt) {
-		return ""
-	}
-	return [...key.text].filter((char) => char >= " " && char !== "\u007f").join("")
-}

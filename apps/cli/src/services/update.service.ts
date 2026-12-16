@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process"
 import { dirname } from "node:path"
 
-import { serverUrl } from "./connection.ts"
-import { version } from "./version.ts"
+import { version } from "../app/version.config.ts"
+import { serverUrl } from "./connection.service.ts"
 
 const installHost = "https://arcade.bnm.st"
 

@@ -3,14 +3,14 @@ import { type Frame, type Key, text, truncate, wrap } from "tui"
 import { type Difficulty, difficulties } from "@arcade/core/games/sudoku"
 import { isRoomCode, parseRoomCode } from "@arcade/core/protocol"
 
-import { drawHints, drawRight, getPanel } from "../chrome.ts"
-import { games } from "../games.ts"
-import { getPalette, type IPalette } from "../palette.ts"
-import { store } from "../store.ts"
-import { createRoom, joinRoom, openJoin } from "./lobby-screen.ts"
-import { version } from "../version.ts"
-import { openNameScreen } from "./name-screen.ts"
-import { requestUpdate } from "./update-screen.ts"
+import { appStore } from "../../app/app.store.ts"
+import { version } from "../../app/version.config.ts"
+import { getPalette, type IPalette } from "../../ui/palette.theme.ts"
+import { drawHints, drawRight, getPanel } from "../../ui/panel.view.ts"
+import { createRoom, joinRoom, openJoin } from "../lobby/lobby.screen.ts"
+import { openNameScreen } from "../name/name.screen.ts"
+import { requestUpdate } from "../update/update.screen.ts"
+import { games } from "./games.config.ts"
 
 /** Every row the highlight can land on: the games, then joining. */
 const items = [...games.map((game) => game.id), "join"]
@@ -44,7 +44,7 @@ export const drawMenuScreen = (frame: Frame) => {
 	const panel = getPanel(frame, games.length + 12)
 	const titleEnd = text(frame, panel.x, panel.y, "arcade", { fg: palette.blue, bold: true })
 	text(frame, titleEnd + 1, panel.y, version === "dev" ? "dev" : `v${version}`, { fg: palette.faint })
-	drawRight(frame, panel, panel.y, store.name, palette.muted)
+	drawRight(frame, panel, panel.y, appStore.name, palette.muted)
 
 	text(frame, panel.x + 1, panel.y + 2, "New game", { fg: palette.muted })
 	games.forEach((game, index) => {
@@ -70,16 +70,16 @@ export const drawMenuScreen = (frame: Frame) => {
 	const game = games.find((entry) => entry.id === getHighlighted())
 	const description = game?.description ?? joinDescription
 	text(frame, panel.x + 1, joinY + 2, truncate(description, panel.columns - 1), { fg: palette.muted })
-	if (store.notice) {
-		wrap(store.notice, panel.columns - 1).forEach((line, i) => {
+	if (appStore.notice) {
+		wrap(appStore.notice, panel.columns - 1).forEach((line, i) => {
 			text(frame, panel.x + 1, joinY + 4 + i, line, { fg: palette.red })
 		})
-	} else if (store.latestVersion) {
-		text(frame, panel.x + 1, joinY + 4, `v${store.latestVersion} is out. Press u to update.`, { fg: palette.blue })
+	} else if (appStore.latestVersion) {
+		text(frame, panel.x + 1, joinY + 4, `v${appStore.latestVersion} is out. Press u to update.`, { fg: palette.blue })
 	}
 
 	const hints = getHighlighted() === "sudoku" ? ["↑↓ move", "←→ difficulty", "enter start"] : ["↑↓ move", "enter select"]
-	const update = store.latestVersion ? ["u update"] : []
+	const update = appStore.latestVersion ? ["u update"] : []
 	drawHints(frame, palette, [...hints, ...update, "n rename", "q quit"])
 }
 
@@ -95,13 +95,13 @@ const select = () => {
 }
 
 export const handleMenuKey = (key: Key) => {
-	store.notice = ""
+	appStore.notice = ""
 	if (key.name === "paste") {
 		const code = parseRoomCode(key.text)
 		if (isRoomCode(code)) {
 			joinRoom(code)
 		} else {
-			store.notice = "That paste doesn't look like a room code."
+			appStore.notice = "That paste doesn't look like a room code."
 		}
 		return true
 	}
@@ -126,11 +126,11 @@ export const handleMenuKey = (key: Key) => {
 		openNameScreen()
 		return true
 	}
-	if (key.text === "u" && store.latestVersion) {
+	if (key.text === "u" && appStore.latestVersion) {
 		return requestUpdate()
 	}
 	if (key.text === "q") {
-		store.app.stop()
+		appStore.app.stop()
 		return true
 	}
 	return false

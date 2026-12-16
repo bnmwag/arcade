@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { confettiDuration, createConfetti, getPiecePosition } from "./confetti.ts"
+import { confettiDuration, createConfetti, getPiecePosition } from "../confetti.view.ts"
 
 const screen = { x: 0, y: 0, columns: 100, rows: 40 }
 

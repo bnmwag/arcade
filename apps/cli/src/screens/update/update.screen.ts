@@ -1,13 +1,13 @@
 import { type Frame, type Key, text, wrap } from "tui"
 
-import { drawHints, drawTitle, getPanel } from "../chrome.ts"
-import { getPalette } from "../palette.ts"
-import { goTo, store } from "../store.ts"
-import { getInstallLine, isReleaseBuild } from "../updates.ts"
+import { goTo, appStore } from "../../app/app.store.ts"
+import { getInstallLine, isReleaseBuild } from "../../services/update.service.ts"
+import { getPalette } from "../../ui/palette.theme.ts"
+import { drawHints, drawTitle, getPanel } from "../../ui/panel.view.ts"
 
 /** Shows why this version can't play anymore and how to update. */
 export const openUpdateScreen = (reason: string) => {
-	store.updateReason = reason
+	appStore.updateReason = reason
 	goTo("update")
 }
 
@@ -16,8 +16,8 @@ export const requestUpdate = () => {
 	if (!isReleaseBuild()) {
 		return false
 	}
-	store.updateRequested = true
-	store.app.stop()
+	appStore.updateRequested = true
+	appStore.app.stop()
 	return true
 }
 
@@ -25,7 +25,7 @@ export const drawUpdateScreen = (frame: Frame) => {
 	const palette = getPalette(frame.background)
 	const panel = getPanel(frame, 12)
 	drawTitle(frame, panel, palette, "update needed")
-	const lines = wrap(store.updateReason, panel.columns)
+	const lines = wrap(appStore.updateReason, panel.columns)
 	lines.forEach((line, i) => text(frame, panel.x, panel.y + 2 + i, line, { fg: palette.ink }))
 
 	const y = panel.y + 3 + lines.length
@@ -47,7 +47,7 @@ export const handleUpdateKey = (key: Key) => {
 		return requestUpdate()
 	}
 	if (key.text === "q" || key.name === "escape") {
-		store.app.stop()
+		appStore.app.stop()
 		return true
 	}
 	return false

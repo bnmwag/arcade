@@ -43,7 +43,7 @@ jobs:
       - run: pnpm test
       - name: Stamp the version from the tag
         run: |
-          echo "export const version: string = \"${GITHUB_REF_NAME#v}\"" > apps/cli/src/version.ts
+          echo "export const version: string = \"${GITHUB_REF_NAME#v}\"" > apps/cli/src/app/version.config.ts
       - run: pnpm --filter cli build
       - name: Name the binary for its platform
         run: |

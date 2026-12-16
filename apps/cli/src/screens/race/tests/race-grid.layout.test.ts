@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { getCellAt, getGridLine, gridColumns, gridRows } from "./sudoku-grid.ts"
+import { getCellAt, getGridLine, gridColumns, gridRows } from "../race-grid.layout.ts"
 
 /** One row of the grid as text, with cells left blank. */
 const getRowText = (offsetY: number) =>

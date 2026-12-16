@@ -1,6 +1,6 @@
-import type { Rect } from "tui"
-
 import { getIndex } from "@arcade/core/games/sudoku"
+
+import type { Rect } from "tui"
 
 /**
  * The board as a newspaper grid: cells 3 characters wide and 1 row tall, thin lines between

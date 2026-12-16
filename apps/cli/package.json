@@ -3,10 +3,10 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "node --watch --env-file=dev.env src/app.ts",
-		"build": "tui build src/app.ts -o arcade",
-		"check": "tui check src/app.ts",
-		"start": "tui run src/app.ts",
+		"dev": "node --watch --env-file=dev.env src/main.ts",
+		"build": "tui build src/main.ts -o arcade",
+		"check": "tui check src/main.ts",
+		"start": "tui run src/main.ts",
 		"test": "node --test \"src/**/*.test.ts\"",
 		"typecheck": "tsc -p ."
 	},

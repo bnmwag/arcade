@@ -2,20 +2,21 @@ import { type Frame, type Key, text } from "tui"
 
 import { formatName, nameMaxLength } from "@arcade/core/protocol"
 
-import { drawHints, drawTitle, getPanel, getTypedText } from "../chrome.ts"
-import { getPalette } from "../palette.ts"
-import { getDefaultName, saveName } from "../profile.ts"
-import { goTo, store } from "../store.ts"
-import { joinRoom } from "./lobby-screen.ts"
+import { goTo, appStore } from "../../app/app.store.ts"
+import { getDefaultName, saveName } from "../../services/profile.service.ts"
+import { getTypedText } from "../../ui/key-input.schema.ts"
+import { getPalette } from "../../ui/palette.theme.ts"
+import { drawHints, drawTitle, getPanel } from "../../ui/panel.view.ts"
+import { joinRoom } from "../lobby/lobby.screen.ts"
 
 const state = {
-	value: store.name || getDefaultName(),
+	value: appStore.name || getDefaultName(),
 	error: "",
 }
 
 /** Opens the screen that asks for the player's name, filled with the current one. */
 export const openNameScreen = () => {
-	state.value = store.name || getDefaultName()
+	state.value = appStore.name || getDefaultName()
 	state.error = ""
 	goTo("name")
 }
@@ -26,14 +27,14 @@ const submit = () => {
 		state.error = "Type at least one character."
 		return
 	}
-	store.name = name
+	appStore.name = name
 	const error = saveName(name)
 	if (error) {
-		store.notice = `Name not saved for next time: ${error}`
+		appStore.notice = `Name not saved for next time: ${error}`
 	}
-	if (store.pendingCode) {
-		const code = store.pendingCode
-		store.pendingCode = ""
+	if (appStore.pendingCode) {
+		const code = appStore.pendingCode
+		appStore.pendingCode = ""
 		joinRoom(code)
 		return
 	}
@@ -54,7 +55,7 @@ export const drawNameScreen = (frame: Frame) => {
 	if (state.error) {
 		text(frame, panel.x, panel.y + 6, state.error, { fg: palette.red })
 	}
-	drawHints(frame, palette, ["enter save", store.name ? "esc back" : "ctrl+c quit"])
+	drawHints(frame, palette, ["enter save", appStore.name ? "esc back" : "ctrl+c quit"])
 }
 
 export const handleNameKey = (key: Key) => {
@@ -63,7 +64,7 @@ export const handleNameKey = (key: Key) => {
 		return true
 	}
 	if (key.name === "escape") {
-		if (store.name) {
+		if (appStore.name) {
 			goTo("menu")
 		}
 		return true

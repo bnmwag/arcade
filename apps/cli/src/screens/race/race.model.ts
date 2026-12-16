@@ -1,4 +1,5 @@
 import { type Difficulty, isComplete } from "@arcade/core/games/sudoku"
+
 import type { RaceEndReason, RaceResult } from "@arcade/core/protocol"
 
 /** The board as it was before one change, and the cell the change was in. */

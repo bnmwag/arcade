@@ -1,32 +1,30 @@
-import type { Frame, Key } from "tui"
-
-import type { ServerMessage } from "@arcade/core/protocol"
-
 import {
 	drawLobbyScreen,
 	handleLobbyKey,
 	showConnectionLost,
 	showLobbyError,
 	showWaiting,
-} from "./screens/lobby-screen.ts"
-import { drawMenuScreen, handleMenuKey } from "./screens/menu-screen.ts"
-import { drawNameScreen, handleNameKey } from "./screens/name-screen.ts"
+} from "../screens/lobby/lobby.screen.ts"
+import { drawMenuScreen, handleMenuKey } from "../screens/menu/menu.screen.ts"
+import { drawNameScreen, handleNameKey } from "../screens/name/name.screen.ts"
 import {
-	drawRaceScreen,
 	endRace,
-	handleRaceKey,
 	markDisconnected,
 	markOpponentLeft,
 	offerRematch,
 	setOpponentProgress,
 	startRace,
-} from "./screens/race-screen.ts"
-import { drawUpdateScreen, handleUpdateKey, openUpdateScreen } from "./screens/update-screen.ts"
-import { store } from "./store.ts"
+} from "../screens/race/race.actions.ts"
+import { drawRaceScreen, handleRaceKey } from "../screens/race/race.screen.ts"
+import { drawUpdateScreen, handleUpdateKey, openUpdateScreen } from "../screens/update/update.screen.ts"
+import { appStore } from "./app.store.ts"
+
+import type { ServerMessage } from "@arcade/core/protocol"
+import type { Frame, Key } from "tui"
 
 /** Draws the screen the player is on. */
 export const view = (frame: Frame) => {
-	switch (store.screen) {
+	switch (appStore.screen) {
 		case "name":
 			return drawNameScreen(frame)
 		case "menu":
@@ -42,7 +40,7 @@ export const view = (frame: Frame) => {
 
 /** Hands a key to the screen the player is on. Returns whether it took it. */
 export const keys = (key: Key, frame: Frame) => {
-	switch (store.screen) {
+	switch (appStore.screen) {
 		case "name":
 			return handleNameKey(key)
 		case "menu":
@@ -78,9 +76,9 @@ export const handleServerMessage = (message: ServerMessage) => {
 
 /** Tells the current screen the connection closed. */
 export const handleConnectionClose = (wasOpen: boolean) => {
-	if (store.screen === "race") {
+	if (appStore.screen === "race") {
 		markDisconnected()
-	} else if (store.screen === "lobby") {
+	} else if (appStore.screen === "lobby") {
 		showConnectionLost(wasOpen)
 	}
 }

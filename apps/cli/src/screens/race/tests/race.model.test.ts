@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { createPuzzle } from "@arcade/core/games/sudoku"
 
-import { countClues, countLeft, createRace, isRacing, redo, setValue, undo } from "./race.ts"
+import { countClues, countLeft, createRace, isRacing, redo, setValue, undo } from "../race.model.ts"
 
 const createTestRace = () => {
 	const { givens, solution } = createPuzzle("easy")

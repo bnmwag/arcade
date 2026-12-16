@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { getInstallCommand, getInstallLine, isNewerVersion } from "./updates.ts"
+import { getInstallCommand, getInstallLine, isNewerVersion } from "../update.service.ts"
 
 test("versions compare part by part", () => {
 	assert.ok(isNewerVersion("0.2.0", "0.1.1"))
