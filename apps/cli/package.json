@@ -1,0 +1,20 @@
+{
+	"name": "cli",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "node --watch --env-file=dev.env src/app.ts",
+		"build": "tui build src/app.ts -o arcade",
+		"check": "tui check src/app.ts",
+		"start": "tui run src/app.ts",
+		"test": "node --test \"src/**/*.test.ts\"",
+		"typecheck": "tsc -p ."
+	},
+	"dependencies": {
+		"@arcade/core": "workspace:*",
+		"tui": "^0.5.2"
+	},
+	"devDependencies": {
+		"scriptc": "0.5.2"
+	}
+}

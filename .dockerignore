@@ -1,0 +1,7 @@
+**/node_modules
+.git
+.github
+apps/cli/arcade
+apps/cli/arcade.exe
+apps/cli/app
+**/*.test.ts

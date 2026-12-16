@@ -1,0 +1,67 @@
+# Builds the native client for every platform on a version tag (v0.1.0) and attaches the
+# binaries to a GitHub release. The install scripts download from "releases/latest".
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            target: darwin-arm64
+          - os: macos-15-intel
+            target: darwin-x64
+          - os: ubuntu-latest
+            target: linux-x64
+          - os: windows-latest
+            target: windows-x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # pnpm doesn't always run scriptc's install script; this fetches its compiler either way.
+      - run: node node_modules/.pnpm/scriptc@*/node_modules/scriptc/scripts/install-native.mjs
+      - run: pnpm test
+      - run: pnpm --filter cli build
+      - name: Name the binary for its platform
+        run: |
+          if [ -f apps/cli/arcade.exe ]; then
+            mv apps/cli/arcade.exe "arcade-${{ matrix.target }}.exe"
+          elif [ "${{ matrix.target }}" = "windows-x64" ]; then
+            mv apps/cli/arcade "arcade-${{ matrix.target }}.exe"
+          else
+            mv apps/cli/arcade "arcade-${{ matrix.target }}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-${{ matrix.target }}
+          path: arcade-${{ matrix.target }}*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

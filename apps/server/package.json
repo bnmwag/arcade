@@ -1,0 +1,15 @@
+{
+	"name": "server",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "node --watch src/index.ts",
+		"test": "node --test \"src/**/*.test.ts\"",
+		"typecheck": "tsc -p ."
+	},
+	"dependencies": {
+		"@arcade/core": "workspace:*",
+		"ws": "^8.18.0"
+	},
+	"devDependencies": { "@types/ws": "^8.5.0" }
+}

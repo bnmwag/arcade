@@ -1,0 +1,13 @@
+{
+	"name": "@arcade/core",
+	"type": "module",
+	"private": true,
+	"exports": {
+		"./games/*": "./src/games/*.ts",
+		"./protocol": "./src/protocol/index.ts"
+	},
+	"scripts": {
+		"test": "node --test \"src/**/*.test.ts\"",
+		"typecheck": "tsc -p ."
+	}
+}

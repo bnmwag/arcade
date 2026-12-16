@@ -1,0 +1,28 @@
+# The game server on Fly.io. Rooms live in memory, so it must run as exactly one machine:
+# deploy with `fly deploy --ha=false`.
+app = "bnm-arcade"
+primary_region = "fra"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # Stops when nobody is connected and starts again on the next request, so it costs next to nothing.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = "connections"
+    soft_limit = 500
+    hard_limit = 1000
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/health"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
